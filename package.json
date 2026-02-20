@@ -1,0 +1,14 @@
+{
+  "name": "code-editor",
+  "version": "1.0.0",
+  "description": "A browser-based VS Code-style code editor with advanced keyboard shortcut handling",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0 --port 3000",
+    "build": "vite build",
+    "preview": "vite preview --host 0.0.0.0 --port 3000",
+    "start": "vite --host 0.0.0.0 --port 3000"
+  },
+  "devDependencies": {
+    "vite": "^5.0.0"
+  }
+}

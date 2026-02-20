@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="A powerful browser-based code editor with VS Code-style keyboard shortcuts, undo/redo history, real-time event debugging dashboard, and syntax highlighting." />
+  <title>CodeFlow Editor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@300;400;500;600&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/src/styles.css" />
+</head>
+<body>
+  <div id="app">
+    <header class="app-header">
+      <div class="header-left">
+        <div class="logo">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M14 2L20 8V20C20 21.1 19.1 22 18 22H6C4.9 22 4 21.1 4 20V4C4 2.9 4.9 2 6 2H14Z" fill="url(#grad1)"/>
+            <path d="M14 2V8H20" stroke="#a78bfa" stroke-width="1.5" fill="none"/>
+            <path d="M9 13L11 15L15 11" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <defs>
+              <linearGradient id="grad1" x1="4" y1="2" x2="20" y2="22" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#7c3aed"/>
+                <stop offset="100%" stop-color="#4f46e5"/>
+              </linearGradient>
+            </defs>
+          </svg>
+          <span class="logo-text">CodeFlow</span>
+        </div>
+        <div class="file-tabs">
+          <div class="tab active">
+            <span class="tab-dot"></span>
+            <span>main.js</span>
+            <button class="tab-close">×</button>
+          </div>
+          <div class="tab">
+            <span>styles.css</span>
+            <button class="tab-close">×</button>
+          </div>
+        </div>
+      </div>
+      <div class="header-right">
+        <div class="status-indicators">
+          <span class="status-item" id="save-status">
+            <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor"><circle cx="6" cy="6" r="4"/></svg>
+            Saved
+          </span>
+          <span class="status-item" id="undo-status">history: <span id="history-count">1</span></span>
+        </div>
+        <div class="header-actions">
+          <button class="btn-icon" title="Settings">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <div class="main-layout">
+      <!-- Sidebar -->
+      <aside class="sidebar">
+        <div class="sidebar-icon active" title="Explorer">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+        </div>
+        <div class="sidebar-icon" title="Search">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        </div>
+        <div class="sidebar-icon" title="Git">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M13 6h3a2 2 0 0 1 2 2v7"/><line x1="6" y1="9" x2="6" y2="21"/></svg>
+        </div>
+        <div class="sidebar-icon" title="Extensions">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+        </div>
+      </aside>
+
+      <!-- Editor Container -->
+      <div data-test-id="editor-container" class="editor-container">
+        <!-- Editor Header -->
+        <div class="editor-header">
+          <div class="breadcrumb">
+            <span>src</span>
+            <span class="breadcrumb-sep">›</span>
+            <span>main.js</span>
+          </div>
+          <div class="editor-actions">
+            <span class="shortcut-hint">Ctrl+S Save · Ctrl+Z Undo · Ctrl+/ Comment · Tab Indent</span>
+          </div>
+        </div>
+
+        <!-- Line numbers + Editor area -->
+        <div class="editor-wrapper">
+          <div class="line-numbers" id="line-numbers" aria-hidden="true"></div>
+          <div class="editor-scroll-area">
+            <textarea
+              id="editor-input"
+              data-test-id="editor-input"
+              class="editor-input"
+              spellcheck="false"
+              autocorrect="off"
+              autocapitalize="off"
+              autocomplete="off"
+              role="textbox"
+              aria-multiline="true"
+              aria-label="Code editor"
+              placeholder="// Start coding here...
+// Try Ctrl+S to save, Ctrl+Z to undo, Tab to indent
+// Use Ctrl+/ to toggle comments
+// Chord: Press Ctrl+K then Ctrl+C within 2s"
+            ></textarea>
+            <div class="highlight-overlay" id="highlight-overlay" aria-hidden="true"></div>
+          </div>
+        </div>
+
+        <!-- Status bar -->
+        <div class="editor-statusbar">
+          <div class="status-left">
+            <span id="cursor-position">Ln 1, Col 1</span>
+            <span class="status-sep">|</span>
+            <span id="selection-info">No Selection</span>
+            <span class="status-sep">|</span>
+            <span id="line-count">1 line</span>
+          </div>
+          <div class="status-right">
+            <span id="chord-status" class="chord-indicator"></span>
+            <span class="status-sep">|</span>
+            <span>UTF-8</span>
+            <span class="status-sep">|</span>
+            <span>JavaScript</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Event Dashboard -->
+      <div data-test-id="event-dashboard" class="event-dashboard">
+        <div class="dashboard-header">
+          <div class="dashboard-title">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><polyline points="13 2 13 9 20 9"/></svg>
+            Event Debug Log
+          </div>
+          <div class="dashboard-controls">
+            <button class="btn-clear" id="clear-log" title="Clear log">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+              Clear
+            </button>
+            <label class="filter-label">
+              <input type="checkbox" id="filter-actions" checked>
+              Actions only
+            </label>
+          </div>
+        </div>
+
+        <div class="event-filters">
+          <button class="filter-btn active" data-filter="all">All</button>
+          <button class="filter-btn" data-filter="keydown">keydown</button>
+          <button class="filter-btn" data-filter="keyup">keyup</button>
+          <button class="filter-btn" data-filter="input">input</button>
+          <button class="filter-btn" data-filter="composition">IME</button>
+          <button class="filter-btn" data-filter="action">Actions</button>
+        </div>
+
+        <div data-test-id="event-log-list" class="event-log-list" id="event-log-list">
+          <div class="log-empty">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>
+            <p>Focus the editor and start typing to see events</p>
+          </div>
+        </div>
+
+        <!-- Stats panel -->
+        <div class="dashboard-stats">
+          <div class="stat-item">
+            <span class="stat-label">Total Events</span>
+            <span class="stat-value" id="stat-total">0</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">Key Presses</span>
+            <span class="stat-value" id="stat-keydown">0</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">Highlights</span>
+            <span class="stat-value" id="stat-highlights">0</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">History</span>
+            <span class="stat-value" id="stat-history">1</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
