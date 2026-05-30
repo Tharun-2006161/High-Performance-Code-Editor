@@ -220,3 +220,4 @@ All shortcut handlers check `event.ctrlKey || event.metaKey` to support both Win
 ## License
 
 MIT
+# High-Performance-Code-Editor
